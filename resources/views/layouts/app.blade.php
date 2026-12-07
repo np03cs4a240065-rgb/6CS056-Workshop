@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>@yield('title', 'Training Institute')</title>
 
     <style>
@@ -13,17 +12,24 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
             margin: 0;
-            background-color: white;
-            color: #222;
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
         }
 
         nav {
-            background-color: #212936;
-            padding: 18px 30px;
+            background: #222;
+            padding: 15px 30px;
             display: flex;
             justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
         }
 
         nav a {
@@ -32,82 +38,56 @@
             margin-left: 20px;
         }
 
-        .brand {
+        nav a:hover {
+            color: #00bcd4;
+        }
+
+        .welcome {
             color: white;
-            font-weight: bold;
+            margin-left: 20px;
+        }
+
+        .logout-button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            margin-left: 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #b02a37;
         }
 
         .container {
+            width: 90%;
             max-width: 1100px;
             margin: 30px auto;
-            padding: 20px;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
         }
 
-        h1 {
-            font-size: 28px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
-            text-align: left;
-        }
-
-        th {
-            background-color: #f5f5f5;
-        }
-
-        input, textarea, select {
-            width: 100%;
-            padding: 10px;
-            margin-top: 5px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-
-        button, .btn {
-            display: inline-block;
-            background-color: #2864dc;
-            color: white;
-            border: none;
-            padding: 10px 14px;
-            border-radius: 4px;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        button:hover, .btn:hover {
-            background-color: #174db5;
-        }
-
-        .success-message {
-            background-color: #d1e7dd;
-            color: #0f5132;
-            padding: 15px;
-            margin: 20px auto;
-            max-width: 1100px;
-            border-radius: 5px;
-        }
-
-        .error-message {
-            background-color: #f8d7da;
-            color: #842029;
+        .success {
+            background: #d4edda;
+            color: #155724;
             padding: 12px;
             margin-bottom: 15px;
+            border-radius: 4px;
         }
 
-        footer {
-            background-color: #f1f2f4;
-            text-align: center;
-            padding: 15px;
-            margin-top: 100px;
-            font-size: 12px;
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
         }
     </style>
 </head>
@@ -118,24 +98,51 @@
         <span class="brand">Training Institute</span>
 
         <div>
-            <a href="{{ route('students.index') }}">Students</a>
-            <a href="{{ route('courses.index') }}">Courses</a>
+            @auth
+                <a href="{{ route('courses.index') }}">Courses</a>
+                <a href="{{ route('students.index') }}">Students</a>
+
+                <span class="welcome">
+                    Welcome, {{ auth()->user()->name }}
+                </span>
+
+                <form action="{{ route('logout') }}"
+                      method="POST"
+                      style="display: inline;">
+                    @csrf
+
+                    <button type="submit" class="logout-button">
+                        Logout
+                    </button>
+                </form>
+            @else
+                <a href="{{ route('register') }}">Register</a>
+                <a href="{{ route('login') }}">Login</a>
+            @endauth
         </div>
     </nav>
 
-    <main>
+    <div class="container">
+
         @if(session('success'))
-            <div class="success-message">
+            <div class="success">
                 {{ session('success') }}
             </div>
         @endif
 
-        @yield('content')
-    </main>
+        @if($errors->any())
+            <div class="error">
+                <ul>
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-    <footer>
-        © 2026 Training Institute. All rights reserved.
-    </footer>
+        @yield('content')
+
+    </div>
 
 </body>
 </html>
