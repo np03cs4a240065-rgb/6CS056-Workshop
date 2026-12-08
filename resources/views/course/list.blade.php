@@ -34,6 +34,26 @@
         background: #1d4ed8;
     }
 
+    .search-group {
+        margin-bottom: 20px;
+    }
+
+    .search-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #334155;
+    }
+
+    .search-group input {
+        width: 100%;
+        max-width: 450px;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 15px;
+    }
+
     .table-wrapper {
         width: 100%;
         overflow-x: auto;
@@ -124,6 +144,17 @@
     </a>
 </div>
 
+{{-- Course Search --}}
+<div class="search-group">
+    <label for="course-search">Search Courses</label>
+
+    <input
+        type="search"
+        id="course-search"
+        placeholder="Search by course name..."
+    >
+</div>
+
 <div class="table-wrapper">
     <table class="course-table">
         <thead>
@@ -138,10 +169,11 @@
             </tr>
         </thead>
 
-        <tbody>
+        <tbody id="course-results">
             @forelse($courses as $course)
                 <tr>
-                    <td>{{ $course->id }}</td>
+                    {{-- Display serial number instead of database ID --}}
+                    <td>{{ $loop->iteration }}</td>
 
                     <td>
                         <strong>{{ $course->name }}</strong>
@@ -196,5 +228,164 @@
         </tbody>
     </table>
 </div>
+
+<script>
+    const searchInput = document.querySelector('#course-search');
+    const courseResults = document.querySelector('#course-results');
+
+    const csrfToken = @json(csrf_token());
+    const searchUrl = @json(route('courses.search'));
+
+    let searchTimeout;
+    let courseController = null;
+
+    // Prevent HTML injection when displaying course data.
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, function(character) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[character];
+        });
+    }
+
+    // Build a table row for each course.
+    function buildTableRow(course, index) {
+        const id = Number(course.id);
+
+        const status = course.is_active
+            ? '<span class="status">Active</span>'
+            : '<span class="status inactive">Inactive</span>';
+
+        return `
+            <tr>
+                <td>${index + 1}</td>
+
+                <td>
+                    <strong>${escapeHTML(course.name)}</strong>
+                </td>
+
+                <td>${escapeHTML(course.duration)} weeks</td>
+
+                <td>Rs. ${Number(course.fee).toFixed(2)}</td>
+
+                <td>${escapeHTML(course.difficulty)}</td>
+
+                <td>${status}</td>
+
+                <td>
+                    <a href="/courses/${id}"
+                       class="action-btn view-btn">View</a>
+
+                    <a href="/courses/${id}/edit"
+                       class="action-btn edit-btn">Edit</a>
+
+                    <form action="/courses/${id}"
+                          method="POST"
+                          style="display:inline;"
+                          onsubmit="return confirm('Are you sure you want to delete this course?')">
+
+                        <input type="hidden"
+                               name="_token"
+                               value="${csrfToken}">
+
+                        <input type="hidden"
+                               name="_method"
+                               value="DELETE">
+
+                        <button type="submit"
+                                class="action-btn delete-btn">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        `;
+    }
+
+    // Search courses using Fetch API.
+    async function searchCourses(search) {
+
+        // Abort the previous request.
+        if (courseController) {
+            courseController.abort();
+        }
+
+        // Create a new AbortController.
+        courseController = new AbortController();
+
+        const params = new URLSearchParams({
+            search: search
+        });
+
+        const url = `${searchUrl}?${params.toString()}`;
+
+        try {
+            const response = await fetch(url, {
+                headers: {
+                    'Accept': 'application/json'
+                },
+                signal: courseController.signal
+            });
+
+            if (!response.ok) {
+                throw new Error('Unable to search courses. Server error.');
+            }
+
+            const courses = await response.json();
+
+            if (!Array.isArray(courses)) {
+                throw new Error('Invalid server response.');
+            }
+
+            if (courses.length === 0) {
+                courseResults.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            No courses found.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Generate serial numbers starting from 1.
+            courseResults.innerHTML = courses
+                .map((course, index) => buildTableRow(course, index))
+                .join('');
+
+        } catch (error) {
+
+            if (error.name === 'AbortError') {
+                return;
+            }
+
+            console.error('Course search error:', error);
+
+            courseResults.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        Something went wrong. Please try again.
+                    </td>
+                </tr>
+            `;
+        }
+    }
+
+    // Debounced search.
+    searchInput.addEventListener('input', function() {
+
+        clearTimeout(searchTimeout);
+
+        const search = this.value;
+
+        searchTimeout = setTimeout(function() {
+            searchCourses(search);
+        }, 300);
+    });
+</script>
 
 @endsection

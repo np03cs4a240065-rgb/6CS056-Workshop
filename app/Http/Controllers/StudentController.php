@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Student;
@@ -8,10 +7,49 @@ use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
+    // Display the Student page
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::all(),
+        return view('student.list');
+    }
+
+    // Workshop 5: Search and Pagination Data
+    public function data(Request $request)
+    {
+        $search = $request->input('search', '');
+
+        $perPage = 10;
+
+        $query = Student::query();
+
+        // Search students by name
+        if ($search !== '') {
+            $query->where('name', 'LIKE', '%' . $search . '%');
+        }
+
+        // Total number of matching students
+        $totalStudents = $query->count();
+
+        // Calculate total pages
+        $lastPage = max(1, (int) ceil($totalStudents / $perPage));
+
+        // Get requested page
+        $currentPage = max(1, min(
+            (int) $request->input('page', 1),
+            $lastPage
+        ));
+
+        // Get students for the current page
+        $students = $query
+            ->orderBy('id', 'desc')
+            ->skip(($currentPage - 1) * $perPage)
+            ->take($perPage)
+            ->get();
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $currentPage,
+            'last_page' => $lastPage,
         ]);
     }
 
