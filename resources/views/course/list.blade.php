@@ -5,71 +5,111 @@
 
 @section('content')
 
-<div class="container">
+<div class="container" style="max-width: 1150px; margin: 70px auto;">
 
-    <h1>Courses</h1>
+    <h2>Courses</h2>
 
-    <a href="{{ route('courses.create') }}" class="btn">
+    <a href="{{ route('courses.create') }}"
+       style="display: inline-block; background: #2563eb; color: white;
+              padding: 10px 16px; text-decoration: none;
+              border-radius: 5px; margin-bottom: 20px;">
         Create Course
     </a>
 
-    <table>
+    @if(session('success'))
+        <div style="background: #d1fae5; color: #065f46;
+                    padding: 12px; margin-bottom: 15px;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <table style="width: 100%; border-collapse: collapse;">
+
         <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Duration</th>
-                <th>Fee</th>
-                <th>Difficulty</th>
-                <th>Active</th>
-                <th>Actions</th>
+            <tr style="background: #f3f4f6;">
+                <th style="border: 1px solid #ddd; padding: 12px;">ID</th>
+                <th style="border: 1px solid #ddd; padding: 12px;">Name</th>
+                <th style="border: 1px solid #ddd; padding: 12px;">Duration</th>
+                <th style="border: 1px solid #ddd; padding: 12px;">Fee</th>
+                <th style="border: 1px solid #ddd; padding: 12px;">Difficulty</th>
+                <th style="border: 1px solid #ddd; padding: 12px;">Active</th>
+                <th style="border: 1px solid #ddd; padding: 12px;">Actions</th>
             </tr>
         </thead>
 
         <tbody>
+
             @forelse($courses as $course)
+
                 <tr>
-                    <td>{{ $course->id }}</td>
-                    <td>{{ $course->name }}</td>
-                    <td>{{ $course->duration }} weeks</td>
-                    <td>{{ number_format($course->fee, 2) }}</td>
-                    <td>{{ $course->difficulty }}</td>
-                    <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
+                    <td style="border: 1px solid #ddd; padding: 12px;">
+                        {{ $loop->iteration }}
+                    </td>
 
-                    <td>
-                        <div style="display: flex; align-items: center; gap: 15px;">
+                    <td style="border: 1px solid #ddd; padding: 12px;">
+                        {{ $course->name }}
+                    </td>
 
-                            <a href="{{ route('courses.show', $course) }}">
-                                View
-                            </a>
+                    <td style="border: 1px solid #ddd; padding: 12px;">
+                        {{ $course->duration }} weeks
+                    </td>
 
-                            <a href="{{ route('courses.edit', $course) }}">
-                                Edit
-                            </a>
+                    <td style="border: 1px solid #ddd; padding: 12px;">
+                        {{ number_format($course->fee, 2) }}
+                    </td>
 
-                            <form
-                                action="{{ route('courses.destroy', $course) }}"
-                                method="POST"
-                                style="margin: 0;"
-                                onsubmit="return confirm('Are you sure you want to delete this record?');">
+                    <td style="border: 1px solid #ddd; padding: 12px;">
+                        {{ $course->difficulty }}
+                    </td>
 
-                                @csrf
-                                @method('DELETE')
+                    <td style="border: 1px solid #ddd; padding: 12px;">
+                        {{ $course->is_active ? 'Yes' : 'No' }}
+                    </td>
 
-                                <button type="submit">Delete</button>
+                    <td style="border: 1px solid #ddd; padding: 12px;">
 
-                            </form>
+                        <a href="{{ route('courses.show', $course->id) }}">
+                            View
+                        </a>
 
-                        </div>
+                        <a href="{{ route('courses.edit', $course->id) }}"
+                           style="margin-left: 10px;">
+                            Edit
+                        </a>
+
+                        <form action="{{ route('courses.destroy', $course->id) }}"
+                              method="POST"
+                              style="display: inline-block; margin-left: 10px;"
+                              onsubmit="return confirm('Are you sure you want to delete this course?')">
+
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit"
+                                    style="background: #2563eb; color: white;
+                                           padding: 9px 14px; border: none;
+                                           border-radius: 5px; cursor: pointer;">
+                                Delete
+                            </button>
+
+                        </form>
+
                     </td>
                 </tr>
 
             @empty
+
                 <tr>
-                    <td colspan="7">No courses found.</td>
+                    <td colspan="7"
+                        style="text-align: center; padding: 20px;">
+                        No courses found.
+                    </td>
                 </tr>
+
             @endforelse
+
         </tbody>
+
     </table>
 
 </div>
