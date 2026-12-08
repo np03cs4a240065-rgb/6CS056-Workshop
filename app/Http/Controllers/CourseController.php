@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Controllers;
@@ -8,18 +7,6 @@ use Illuminate\Http\Request;
 
 class CourseController extends Controller
 {
-    public function __construct()
-    {
-        // Require login for creating, editing and deleting courses
-        $this->middleware('auth')->only([
-            'create',
-            'store',
-            'edit',
-            'update',
-            'destroy'
-        ]);
-    }
-
     // Display all courses
     public function index()
     {
@@ -46,14 +33,11 @@ class CourseController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
 
-        // Set the logged-in user's ID
-        $validated['user_id'] = auth()->id();
-
-        // Set checkbox value
         $validated['is_active'] = $request->boolean('is_active');
 
-        // Create course
-        Course::create($validated);
+        $validated['user_id'] = auth()->id() ?? 1;
+
+          Course::create($validated);
 
         return redirect()->route('courses.index')
             ->with('success', 'Course created successfully!');
@@ -100,4 +84,3 @@ class CourseController extends Controller
             ->with('success', 'Course deleted successfully!');
     }
 }
-

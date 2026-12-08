@@ -1,54 +1,29 @@
-
 @extends('layouts.app')
 
+@section('title', 'Course Details')
+
 @section('content')
+<div class="container">
+    <h1>Course Details</h1>
 
-<h1>Course Details</h1>
+    @if(session('success'))
+        <p style="color: green;">
+            {{ session('success') }}
+        </p>
+    @endif
 
-<label>Name:</label>
-<input
-    type="text"
-    value="{{ $course->name }}"
-    readonly
->
+    <p><strong>ID:</strong> {{ $course->id }}</p>
+    <p><strong>Name:</strong> {{ $course->name }}</p>
+    <p><strong>Description:</strong> {{ $course->description }}</p>
+    <p><strong>Duration:</strong> {{ $course->duration }} weeks</p>
+    <p><strong>Fee:</strong> Rs. {{ number_format($course->fee, 2) }}</p>
+    <p><strong>Difficulty:</strong> {{ $course->difficulty }}</p>
+    <p><strong>Active Course:</strong> {{ $course->is_active ? 'Yes' : 'No' }}</p>
 
-<label>Description:</label>
-<textarea rows="3" readonly>{{ $course->description }}</textarea>
+    <a href="{{ route('courses.edit', $course) }}">Edit Course</a>
 
-<label>Duration (weeks):</label>
-<input
-    type="text"
-    value="{{ $course->duration }}"
-    readonly
->
+    <br><br>
 
-<label>Fee:</label>
-<input
-    type="text"
-    value="{{ $course->fee }}"
-    readonly
->
-
-<label>Difficulty:</label>
-<input
-    type="text"
-    value="{{ $course->difficulty }}"
-    readonly
->
-
-<label>
-    <input
-        type="checkbox"
-        disabled
-        {{ $course->is_active ? 'checked' : '' }}
-    >
-    Active Course
-</label>
-
-<br><br>
-
-<a href="{{ route('courses.edit', $course->id) }}">Edit Course</a>
-
-<a href="{{ route('courses.index') }}">Back to Courses</a>
-
+    <a href="{{ route('courses.index') }}">Back to Courses</a>
+</div>
 @endsection
