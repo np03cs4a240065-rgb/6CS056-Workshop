@@ -1,8 +1,6 @@
 
 @extends('layouts.app')
 
-@section('title', 'Students')
-
 @section('content')
 
 <style>
@@ -65,30 +63,43 @@
         font-size: 14px;
     }
 
+    /* Students table */
     .students-table {
         width: 100%;
         border-collapse: collapse;
         margin-top: 5px;
         font-size: 14px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+    }
+
+    .students-table thead {
+        background: #f1f3f7;
     }
 
     .students-table th {
         background: #f1f3f7;
         color: #333;
         text-align: left;
-        padding: 13px 10px;
+        padding: 14px 10px;
+        border-bottom: 2px solid #d1d5db;
     }
 
     .students-table td {
-        padding: 13px 10px;
-        border-bottom: 1px solid #eee;
+        padding: 14px 10px;
+        border-bottom: 1px solid #d1d5db;
+        background: #ffffff;
     }
 
-    .students-table tr:hover {
-        background: #fafafa;
+    .students-table tbody tr:nth-child(even) td {
+        background: #f9fafb;
     }
 
-    /* Action buttons matching Courses page */
+    .students-table tbody tr:hover td {
+        background: #f0f4ff;
+    }
+
+    /* Action buttons */
     .action-btn {
         display: inline-block;
         padding: 7px 11px;
@@ -115,49 +126,55 @@
         color: #b91c1c;
     }
 
-    .success-message {
-        background: #d4edda;
-        color: #155724;
-        padding: 12px;
-        border-radius: 4px;
-        margin-bottom: 18px;
-    }
-
-    .error-message {
-        color: red;
-        margin-bottom: 12px;
-    }
-
     .pagination {
         display: flex;
+        justify-content: space-between;
         align-items: center;
-        gap: 15px;
-        margin-top: 25px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
     }
 
     .pagination button {
+        padding: 9px 16px;
+        border: none;
+        border-radius: 5px;
         background: #2864dc;
         color: white;
-        border: none;
-        padding: 9px 16px;
-        border-radius: 5px;
         cursor: pointer;
     }
 
     .pagination button:disabled {
-        background: #ddd;
-        color: #999;
+        background: #ccc;
         cursor: not-allowed;
     }
 
-    #page-info {
+    .pagination-info {
+        color: #555;
         font-size: 14px;
-        color: #333;
+    }
+
+    .error-message {
+        color: #b91c1c;
+        background: #fee2e2;
+        padding: 12px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+        display: none;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 20px;
+        color: #777;
     }
 
     @media (max-width: 700px) {
         .students-card {
             padding: 15px;
+        }
+
+        .table-wrapper {
             overflow-x: auto;
         }
 
@@ -170,12 +187,6 @@
 <div class="students-page">
 
     <div class="students-card">
-
-        @if(session('success'))
-            <div class="success-message">
-                {{ session('success') }}
-            </div>
-        @endif
 
         <div class="students-header">
             <div>
@@ -190,61 +201,73 @@
 
         <input
             type="text"
-            id="student-search"
+            id="searchInput"
             class="search-box"
             placeholder="Search students by name..."
         >
 
-        <div id="error-message" class="error-message"></div>
+        <div id="errorMessage" class="error-message"></div>
 
-        <table class="students-table">
-            <thead>
-                <tr>
-                    <th>S.N.</th>
-                    <th>Student Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+        <div class="table-wrapper">
+            <table class="students-table">
 
-            <tbody id="student-results">
-                <tr>
-                    <td colspan="5">Loading students...</td>
-                </tr>
-            </tbody>
-        </table>
+                <thead>
+                    <tr>
+                        <th>S.N.</th>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentsTableBody">
+                    <tr>
+                        <td colspan="5" class="empty-message">
+                            Loading students...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
 
         <div class="pagination">
-            <button type="button" id="previous-button" disabled>
+
+            <button type="button" id="previousBtn" disabled>
                 Previous
             </button>
 
-            <span id="page-info">Page 1 of 1</span>
+            <span id="paginationInfo" class="pagination-info">
+                Page 1 of 1
+            </span>
 
-            <button type="button" id="next-button" disabled>
+            <button type="button" id="nextBtn" disabled>
                 Next
             </button>
+
         </div>
 
     </div>
+
 </div>
 
 <script>
-    const dataUrl = @json(route('students.data'));
+    const dataUrl = "{{ route('students.data') }}";
+    const studentBaseUrl = "{{ url('/students') }}";
+    const csrfToken = "{{ csrf_token() }}";
 
-    const searchInput = document.getElementById('student-search');
-    const resultsBody = document.getElementById('student-results');
-    const previousButton = document.getElementById('previous-button');
-    const nextButton = document.getElementById('next-button');
-    const pageInfo = document.getElementById('page-info');
-    const errorMessage = document.getElementById('error-message');
-
-    const perPage = 10;
+    const searchInput = document.getElementById('searchInput');
+    const tableBody = document.getElementById('studentsTableBody');
+    const previousBtn = document.getElementById('previousBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const paginationInfo = document.getElementById('paginationInfo');
+    const errorMessage = document.getElementById('errorMessage');
 
     let currentPage = 1;
     let lastPage = 1;
-    let searchTimeout = null;
+    let perPage = 10;
+    let debounceTimer;
     let controller = null;
 
     function escapeHTML(value) {
@@ -259,25 +282,89 @@
         });
     }
 
-    function displayStudents(students) {
-        resultsBody.innerHTML = '';
+    async function loadStudents(page = 1) {
 
-        if (students.length === 0) {
-            resultsBody.innerHTML = `
+        if (controller) {
+            controller.abort();
+        }
+
+        controller = new AbortController();
+
+        errorMessage.style.display = 'none';
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty-message">
+                    Loading students...
+                </td>
+            </tr>
+        `;
+
+        const search = searchInput.value;
+
+        try {
+
+            const response = await fetch(
+                `${dataUrl}?search=${encodeURIComponent(search)}&page=${page}`,
+                {
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    signal: controller.signal
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Unable to load students.');
+            }
+
+            const data = await response.json();
+
+            currentPage = data.current_page;
+            lastPage = data.last_page;
+
+            displayStudents(data.students);
+
+            updatePagination();
+
+        } catch (error) {
+
+            if (error.name === 'AbortError') {
+                return;
+            }
+
+            tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" style="text-align:center; padding:30px;">
-                        No students available.
+                    <td colspan="5" class="empty-message">
+                        Failed to load students.
+                    </td>
+                </tr>
+            `;
+
+            errorMessage.textContent = error.message;
+            errorMessage.style.display = 'block';
+        }
+    }
+
+    function displayStudents(students) {
+
+        if (!students || students.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty-message">
+                        No students found.
                     </td>
                 </tr>
             `;
             return;
         }
 
-        students.forEach(function(student, index) {
+        tableBody.innerHTML = '';
 
-            const serialNumber = ((currentPage - 1) * perPage) + index + 1;
+        students.forEach((student, index) => {
 
-            const id = encodeURIComponent(student.id);
+            const serialNumber =
+                ((currentPage - 1) * perPage) + index + 1;
 
             const row = document.createElement('tr');
 
@@ -291,119 +378,77 @@
                 <td>${escapeHTML(student.phone)}</td>
 
                 <td>
-                    <a href="/students/${id}"
+                    <a href="${studentBaseUrl}/${student.id}"
                        class="action-btn view-btn">
                         View
                     </a>
 
-                    <a href="/students/${id}/edit"
+                    <a href="${studentBaseUrl}/${student.id}/edit"
                        class="action-btn edit-btn">
                         Edit
                     </a>
 
-                    <form action="/students/${id}"
+                    <form action="${studentBaseUrl}/${student.id}"
                           method="POST"
                           style="display:inline;"
-                          onsubmit="return confirm('Are you sure you want to delete this student?')">
+                          onsubmit="return confirm('Are you sure you want to delete this student?');">
 
-                        <input type="hidden"
-                               name="_token"
-                               value="{{ csrf_token() }}">
+                        <input type="hidden" name="_token"
+                               value="${csrfToken}">
 
-                        <input type="hidden"
-                               name="_method"
+                        <input type="hidden" name="_method"
                                value="DELETE">
 
-                        <button type="submit" class="action-btn delete-btn">
+                        <button type="submit"
+                                class="action-btn delete-btn">
                             Delete
                         </button>
+
                     </form>
                 </td>
             `;
 
-            resultsBody.appendChild(row);
+            tableBody.appendChild(row);
         });
     }
 
-    async function loadStudents(page = 1) {
+    function updatePagination() {
 
-        if (controller) {
-            controller.abort();
-        }
+        paginationInfo.textContent =
+            `Page ${currentPage} of ${lastPage}`;
 
-        controller = new AbortController();
-
-        errorMessage.textContent = '';
-
-        try {
-            const url = new URL(dataUrl, window.location.origin);
-
-            url.searchParams.set('search', searchInput.value);
-            url.searchParams.set('page', page);
-
-            const response = await fetch(url, {
-                headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                signal: controller.signal
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to load students.');
-            }
-
-            const data = await response.json();
-
-            currentPage = Number(data.current_page);
-            lastPage = Number(data.last_page);
-
-            displayStudents(data.students);
-
-            pageInfo.textContent = `Page ${currentPage} of ${lastPage}`;
-
-            previousButton.disabled = currentPage <= 1;
-            nextButton.disabled = currentPage >= lastPage;
-
-        } catch (error) {
-
-            if (error.name === 'AbortError') {
-                return;
-            }
-
-            errorMessage.textContent =
-                'Unable to load students. Please try again.';
-
-            console.error(error);
-        }
+        previousBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= lastPage;
     }
 
-    // Search with debounce
     searchInput.addEventListener('input', function() {
-        clearTimeout(searchTimeout);
 
-        searchTimeout = setTimeout(function() {
+        clearTimeout(debounceTimer);
+
+        debounceTimer = setTimeout(() => {
+            currentPage = 1;
             loadStudents(1);
         }, 300);
+
     });
 
-    // Previous button
-    previousButton.addEventListener('click', function() {
+    previousBtn.addEventListener('click', function() {
+
         if (currentPage > 1) {
             loadStudents(currentPage - 1);
         }
+
     });
 
-    // Next button
-    nextButton.addEventListener('click', function() {
+    nextBtn.addEventListener('click', function() {
+
         if (currentPage < lastPage) {
             loadStudents(currentPage + 1);
         }
+
     });
 
-    // Initial load
     loadStudents(1);
-
 </script>
 
 @endsection
