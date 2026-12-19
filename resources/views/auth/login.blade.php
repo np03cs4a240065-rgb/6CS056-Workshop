@@ -1,40 +1,68 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Login</title>
-</head>
-<body>
 
-    <h1>User Login</h1>
+@extends('layouts.app')
 
-    @if(session('success'))
-        <p style="color:green">{{ session('success') }}</p>
-    @endif
+@section('title', 'Login')
 
-    @if($errors->any())
-        <div style="color:red">
-            @foreach($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </div>
-    @endif
+@section('content')
 
-    <form action="{{ route('login.submit') }}" method="POST">
-        @csrf
+<div class="w-full max-w-md mx-auto bg-white border border-gray-200 rounded-xl shadow-sm p-6 sm:p-8">
 
-        <p>Email:</p>
-        <input type="email" name="email" value="{{ old('email') }}" required>
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">
+        User Login
+    </h1>
 
-        <p>Password:</p>
-        <input type="password" name="password" required>
-
-        <br><br>
-        <button type="submit">Login</button>
-    </form>
-
-    <p>Don't have an account?
-        <a href="{{ route('register') }}">Register here</a>
+    <p class="text-gray-500 mb-6">
+        Welcome back! Login to your account.
     </p>
 
-</body>
-</html>
+    <form action="{{ route('login.submit') }}" method="POST" class="space-y-5">
+        @csrf
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+                Email
+            </label>
+
+            <input
+                type="email"
+                name="email"
+                value="{{ old('email') }}"
+                required
+                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="Enter your email"
+            >
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+                Password
+            </label>
+
+            <input
+                type="password"
+                name="password"
+                required
+                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="Enter your password"
+            >
+        </div>
+
+        <button
+            type="submit"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition cursor-pointer">
+            Login
+        </button>
+
+    </form>
+
+    <p class="text-center text-gray-600 mt-6">
+        Don't have an account?
+        <a href="{{ route('register') }}"
+           class="text-blue-600 hover:text-blue-800 font-semibold">
+            Register here
+        </a>
+    </p>
+
+</div>
+
+@endsection

@@ -5,194 +5,189 @@
 
 @section('content')
 
-<style>
-    .container {
-        max-width: 960px;
-        margin: 30px auto;
-        padding: 24px;
-    }
+<div class="max-w-3xl mx-auto">
 
-    .form-group {
-        margin-bottom: 16px;
-    }
+    <!-- Page Heading -->
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">
+            Edit Course
+        </h1>
 
-    .form-group label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: bold;
-        color: #1f2937;
-    }
+        <p class="text-gray-500 mt-2">
+            Update the course details below.
+        </p>
+    </div>
 
-    .form-group input,
-    .form-group select {
-        width: 100%;
-        max-width: 400px;
-        padding: 8px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        font-size: 15px;
-        box-sizing: border-box;
-    }
+    <!-- Form Card -->
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 sm:p-8">
 
-    .form-group textarea {
-        width: 100%;
-        max-width: 500px;
-        height: 120px;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        resize: vertical;
-        line-height: 1.5;
-        font-family: Arial, sans-serif;
-        font-size: 15px;
-        box-sizing: border-box;
-    }
+        <!-- Validation Errors -->
+        @if ($errors->any())
+            <div class="bg-red-100 border border-red-300 text-red-700 rounded-lg p-4 mb-6">
+                <p class="font-semibold mb-2">
+                    Please fix the following errors:
+                </p>
 
-    .checkbox-group {
-        margin: 18px 0;
-    }
+                <ul class="list-disc pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-    .checkbox-group label {
-        font-weight: normal;
-    }
+        <form action="{{ route('courses.update', $course->id) }}"
+              method="POST"
+              class="space-y-5">
 
-    .btn {
-        display: inline-block;
-        background: #2563eb;
-        color: white;
-        padding: 9px 16px;
-        border: none;
-        border-radius: 4px;
-        text-decoration: none;
-        cursor: pointer;
-        font-size: 15px;
-    }
+            @csrf
+            @method('PUT')
 
-    .btn:hover {
-        background: #1d4ed8;
-    }
+            <!-- Course Name -->
+            <div>
+                <label for="name"
+                       class="block text-sm font-semibold text-gray-700 mb-2">
+                    Course Name
+                </label>
 
-    .cancel-btn {
-        margin-left: 10px;
-        color: #2563eb;
-        text-decoration: none;
-    }
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ old('name', $course->name) }}"
+                    required
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+            </div>
 
-    .cancel-btn:hover {
-        text-decoration: underline;
-    }
+            <!-- Description -->
+            <div>
+                <label for="description"
+                       class="block text-sm font-semibold text-gray-700 mb-2">
+                    Description
+                </label>
 
-    .error-message {
-        color: red;
-        margin-bottom: 15px;
-    }
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >{{ old('description', $course->description) }}</textarea>
+            </div>
 
-</style>
+            <!-- Duration and Fee -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
 
-<div class="container">
+                <div>
+                    <label for="duration"
+                           class="block text-sm font-semibold text-gray-700 mb-2">
+                        Duration (Weeks)
+                    </label>
 
-    <h1>Edit Course</h1>
+                    <input
+                        type="number"
+                        id="duration"
+                        name="duration"
+                        value="{{ old('duration', $course->duration) }}"
+                        min="1"
+                        required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    >
+                </div>
 
-    @if ($errors->any())
-        <div class="error-message">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </div>
-    @endif
+                <div>
+                    <label for="fee"
+                           class="block text-sm font-semibold text-gray-700 mb-2">
+                        Fee (Rs.)
+                    </label>
 
-    <form action="{{ route('courses.update', $course->id) }}" method="POST">
+                    <input
+                        type="number"
+                        id="fee"
+                        name="fee"
+                        value="{{ old('fee', $course->fee) }}"
+                        min="0"
+                        step="0.01"
+                        required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    >
+                </div>
 
-        @csrf
-        @method('PUT')
+            </div>
 
-        <div class="form-group">
-            <label for="name">Course Name:</label>
-            <input
-                type="text"
-                id="name"
-                name="name"
-                value="{{ old('name', $course->name) }}"
-                required
-            >
-        </div>
+            <!-- Difficulty -->
+            <div>
+                <label for="difficulty"
+                       class="block text-sm font-semibold text-gray-700 mb-2">
+                    Difficulty Level
+                </label>
 
-        <div class="form-group">
-            <label for="description">Description:</label>
-            <textarea
-                id="description"
-                name="description"
-            >{{ old('description', $course->description) }}</textarea>
-        </div>
+                <select
+                    id="difficulty"
+                    name="difficulty"
+                    required
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
 
-        <div class="form-group">
-            <label for="duration">Duration (Weeks):</label>
-            <input
-                type="number"
-                id="duration"
-                name="duration"
-                value="{{ old('duration', $course->duration) }}"
-                min="1"
-                required
-            >
-        </div>
+                    <option value="Easy"
+                        {{ old('difficulty', $course->difficulty) == 'Easy' ? 'selected' : '' }}>
+                        Easy
+                    </option>
 
-        <div class="form-group">
-            <label for="fee">Fee:</label>
-            <input
-                type="number"
-                id="fee"
-                name="fee"
-                value="{{ old('fee', $course->fee) }}"
-                min="0"
-                step="0.01"
-                required
-            >
-        </div>
+                    <option value="Medium"
+                        {{ old('difficulty', $course->difficulty) == 'Medium' ? 'selected' : '' }}>
+                        Medium
+                    </option>
 
-        <div class="form-group">
-            <label for="difficulty">Difficulty:</label>
-            <select id="difficulty" name="difficulty" required>
+                    <option value="Hard"
+                        {{ old('difficulty', $course->difficulty) == 'Hard' ? 'selected' : '' }}>
+                        Hard
+                    </option>
 
-                <option value="Easy"
-                    {{ old('difficulty', $course->difficulty) == 'Easy' ? 'selected' : '' }}>
-                    Easy
-                </option>
+                </select>
+            </div>
 
-                <option value="Medium"
-                    {{ old('difficulty', $course->difficulty) == 'Medium' ? 'selected' : '' }}>
-                    Medium
-                </option>
+            <!-- Active Course -->
+            <div class="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
 
-                <option value="Hard"
-                    {{ old('difficulty', $course->difficulty) == 'Hard' ? 'selected' : '' }}>
-                    Hard
-                </option>
+                <input
+                    type="checkbox"
+                    id="is_active"
+                    name="is_active"
+                    value="1"
+                    {{ old('is_active', $course->is_active) ? 'checked' : '' }}
+                    class="w-5 h-5 accent-blue-600"
+                >
 
-            </select>
-        </div>
+                <label for="is_active"
+                       class="text-sm font-medium text-gray-700">
+                    Active Course
+                </label>
 
-        <div class="checkbox-group">
-            <input
-                type="checkbox"
-                id="is_active"
-                name="is_active"
-                value="1"
-                {{ old('is_active', $course->is_active) ? 'checked' : '' }}
-            >
+            </div>
 
-            <label for="is_active">Active Course</label>
-        </div>
+            <!-- Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-4">
 
-        <button type="submit" class="btn">
-            Update Course
-        </button>
+                <button
+                    type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-lg transition"
+                >
+                    Update Course
+                </button>
 
-        <a href="{{ route('courses.index') }}" class="cancel-btn">
-            Cancel
-        </a>
+                <a
+                    href="{{ route('courses.index') }}"
+                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-6 py-3 rounded-lg text-center transition"
+                >
+                    Cancel
+                </a>
 
-    </form>
+            </div>
+
+        </form>
+
+    </div>
 
 </div>
 

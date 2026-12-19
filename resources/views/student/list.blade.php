@@ -1,248 +1,105 @@
 
 @extends('layouts.app')
 
+@section('title', 'Students')
+
 @section('content')
 
-<style>
-    .students-page {
-        background: #f5f5f5;
-        min-height: calc(100vh - 70px);
-        padding: 35px 20px;
-    }
+<div class="max-w-6xl mx-auto">
 
-    .students-card {
-        max-width: 1100px;
-        margin: 0 auto;
-        background: white;
-        padding: 25px;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    }
+    <!-- Page Heading -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
 
-    .students-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
-        gap: 15px;
-    }
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">
+                Students
+            </h1>
 
-    .students-header h2 {
-        margin: 0 0 5px;
-        font-size: 24px;
-    }
-
-    .students-header p {
-        color: #777;
-        margin: 0;
-        font-size: 14px;
-    }
-
-    .create-btn {
-        background: #2864dc;
-        color: white;
-        padding: 11px 18px;
-        border-radius: 5px;
-        text-decoration: none;
-        font-size: 14px;
-    }
-
-    .create-btn:hover {
-        background: #174db5;
-        color: white;
-    }
-
-    .search-box {
-        width: 320px;
-        max-width: 100%;
-        padding: 11px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        margin-bottom: 20px;
-        font-size: 14px;
-    }
-
-    /* Students table */
-    .students-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 5px;
-        font-size: 14px;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-    }
-
-    .students-table thead {
-        background: #f1f3f7;
-    }
-
-    .students-table th {
-        background: #f1f3f7;
-        color: #333;
-        text-align: left;
-        padding: 14px 10px;
-        border-bottom: 2px solid #d1d5db;
-    }
-
-    .students-table td {
-        padding: 14px 10px;
-        border-bottom: 1px solid #d1d5db;
-        background: #ffffff;
-    }
-
-    .students-table tbody tr:nth-child(even) td {
-        background: #f9fafb;
-    }
-
-    .students-table tbody tr:hover td {
-        background: #f0f4ff;
-    }
-
-    /* Action buttons */
-    .action-btn {
-        display: inline-block;
-        padding: 7px 11px;
-        border-radius: 5px;
-        text-decoration: none;
-        font-size: 13px;
-        margin-right: 4px;
-        border: none;
-        cursor: pointer;
-    }
-
-    .view-btn {
-        background: #dbeafe;
-        color: #1d4ed8;
-    }
-
-    .edit-btn {
-        background: #fef3c7;
-        color: #92400e;
-    }
-
-    .delete-btn {
-        background: #fee2e2;
-        color: #b91c1c;
-    }
-
-    .pagination {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 20px;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .pagination button {
-        padding: 9px 16px;
-        border: none;
-        border-radius: 5px;
-        background: #2864dc;
-        color: white;
-        cursor: pointer;
-    }
-
-    .pagination button:disabled {
-        background: #ccc;
-        cursor: not-allowed;
-    }
-
-    .pagination-info {
-        color: #555;
-        font-size: 14px;
-    }
-
-    .error-message {
-        color: #b91c1c;
-        background: #fee2e2;
-        padding: 12px;
-        border-radius: 5px;
-        margin-bottom: 15px;
-        display: none;
-    }
-
-    .empty-message {
-        text-align: center;
-        padding: 20px;
-        color: #777;
-    }
-
-    @media (max-width: 700px) {
-        .students-card {
-            padding: 15px;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
-        .students-table {
-            min-width: 650px;
-        }
-    }
-</style>
-
-<div class="students-page">
-
-    <div class="students-card">
-
-        <div class="students-header">
-            <div>
-                <h2>Students</h2>
-                <p>Manage your students in one place.</p>
-            </div>
-
-            <a href="{{ route('students.create') }}" class="create-btn">
-                + Create Student
-            </a>
+            <p class="text-gray-500 mt-2">
+                Manage your students in one place.
+            </p>
         </div>
 
-        <input
-            type="text"
-            id="searchInput"
-            class="search-box"
-            placeholder="Search students by name..."
-        >
+        <a href="{{ route('students.create') }}"
+           class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-3 rounded-lg text-center transition">
+            + Create Student
+        </a>
 
-        <div id="errorMessage" class="error-message"></div>
+    </div>
 
-        <div class="table-wrapper">
-            <table class="students-table">
+    <!-- Students Card -->
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 sm:p-6">
 
-                <thead>
+        <!-- Search -->
+        <div class="mb-6">
+            <label for="searchInput"
+                   class="block text-sm font-semibold text-gray-700 mb-2">
+                Search Students
+            </label>
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search students by name..."
+                class="w-full sm:max-w-md px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            >
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage"
+             class="hidden bg-red-100 border border-red-300 text-red-700 rounded-lg p-4 mb-5">
+        </div>
+
+        <!-- Students Table -->
+        <div class="overflow-x-auto">
+
+            <table class="w-full min-w-[650px] text-sm text-left">
+
+                <thead class="bg-gray-100 text-gray-700 uppercase">
                     <tr>
-                        <th>S.N.</th>
-                        <th>Student Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Actions</th>
+                        <th class="px-5 py-4 font-semibold">S.N.</th>
+                        <th class="px-5 py-4 font-semibold">Student Name</th>
+                        <th class="px-5 py-4 font-semibold">Email</th>
+                        <th class="px-5 py-4 font-semibold">Phone</th>
+                        <th class="px-5 py-4 font-semibold">Actions</th>
                     </tr>
                 </thead>
 
-                <tbody id="studentsTableBody">
+                <tbody id="studentsTableBody" class="divide-y divide-gray-200">
+
                     <tr>
-                        <td colspan="5" class="empty-message">
+                        <td colspan="5" class="text-center py-8 text-gray-500">
                             Loading students...
                         </td>
                     </tr>
+
                 </tbody>
 
             </table>
+
         </div>
 
-        <div class="pagination">
+        <!-- Pagination -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mt-6 pt-5 border-t border-gray-200">
 
-            <button type="button" id="previousBtn" disabled>
+            <button
+                type="button"
+                id="previousBtn"
+                disabled
+                class="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-5 py-2 rounded-lg font-medium transition">
                 Previous
             </button>
 
-            <span id="paginationInfo" class="pagination-info">
+            <span id="paginationInfo"
+                  class="text-sm text-gray-600 font-medium">
                 Page 1 of 1
             </span>
 
-            <button type="button" id="nextBtn" disabled>
+            <button
+                type="button"
+                id="nextBtn"
+                disabled
+                class="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-5 py-2 rounded-lg font-medium transition">
                 Next
             </button>
 
@@ -253,6 +110,7 @@
 </div>
 
 <script>
+
     const dataUrl = "{{ route('students.data') }}";
     const studentBaseUrl = "{{ url('/students') }}";
     const csrfToken = "{{ csrf_token() }}";
@@ -294,7 +152,7 @@
 
         tableBody.innerHTML = `
             <tr>
-                <td colspan="5" class="empty-message">
+                <td colspan="5" class="text-center py-8 text-gray-500">
                     Loading students...
                 </td>
             </tr>
@@ -335,7 +193,7 @@
 
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" class="empty-message">
+                    <td colspan="5" class="text-center py-8 text-gray-500">
                         Failed to load students.
                     </td>
                 </tr>
@@ -349,13 +207,15 @@
     function displayStudents(students) {
 
         if (!students || students.length === 0) {
+
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" class="empty-message">
+                    <td colspan="5" class="text-center py-8 text-gray-500">
                         No students found.
                     </td>
                 </tr>
             `;
+
             return;
         }
 
@@ -368,29 +228,40 @@
 
             const row = document.createElement('tr');
 
+            row.className = 'hover:bg-blue-50 transition';
+
             row.innerHTML = `
-                <td>${serialNumber}</td>
+                <td class="px-5 py-4 text-gray-600">
+                    ${serialNumber}
+                </td>
 
-                <td>${escapeHTML(student.name)}</td>
+                <td class="px-5 py-4 font-semibold text-gray-800">
+                    ${escapeHTML(student.name)}
+                </td>
 
-                <td>${escapeHTML(student.email)}</td>
+                <td class="px-5 py-4 text-gray-600">
+                    ${escapeHTML(student.email)}
+                </td>
 
-                <td>${escapeHTML(student.phone)}</td>
+                <td class="px-5 py-4 text-gray-600">
+                    ${escapeHTML(student.phone)}
+                </td>
 
-                <td>
+                <td class="px-5 py-4 whitespace-nowrap">
+
                     <a href="${studentBaseUrl}/${student.id}"
-                       class="action-btn view-btn">
+                       class="inline-block bg-blue-100 hover:bg-blue-200 text-blue-700 px-3 py-2 rounded-md font-medium mr-1 transition">
                         View
                     </a>
 
                     <a href="${studentBaseUrl}/${student.id}/edit"
-                       class="action-btn edit-btn">
+                       class="inline-block bg-yellow-100 hover:bg-yellow-200 text-yellow-800 px-3 py-2 rounded-md font-medium mr-1 transition">
                         Edit
                     </a>
 
                     <form action="${studentBaseUrl}/${student.id}"
                           method="POST"
-                          style="display:inline;"
+                          class="inline-block"
                           onsubmit="return confirm('Are you sure you want to delete this student?');">
 
                         <input type="hidden" name="_token"
@@ -400,11 +271,12 @@
                                value="DELETE">
 
                         <button type="submit"
-                                class="action-btn delete-btn">
+                                class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded-md font-medium transition">
                             Delete
                         </button>
 
                     </form>
+
                 </td>
             `;
 
@@ -449,6 +321,7 @@
     });
 
     loadStudents(1);
+
 </script>
 
 @endsection
